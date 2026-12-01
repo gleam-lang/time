@@ -299,6 +299,10 @@ pub fn parse_rfc3339_full_date_test() {
   assert calendar.parse_rfc3339_full_date("1000-13-01") == Error(Nil)
   assert calendar.parse_rfc3339_full_date("10000-3-01") == Error(Nil)
   assert calendar.parse_rfc3339_full_date("-001-01-01") == Error(Nil)
+  assert calendar.parse_rfc3339_full_date("+999-12-31") == Error(Nil)
+  assert calendar.parse_rfc3339_full_date("2024-+2-29") == Error(Nil)
+  assert calendar.parse_rfc3339_full_date("2024-02-+9") == Error(Nil)
+  assert calendar.parse_rfc3339_full_date("+000-+1-+1") == Error(Nil)
 
   assert calendar.parse_rfc3339_full_date("0001-01-01")
     == Ok(calendar.Date(year: 1, month: calendar.January, day: 1))
