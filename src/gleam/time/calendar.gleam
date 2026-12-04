@@ -87,8 +87,11 @@
 //// If you are making an API such as a HTTP JSON API you are encouraged to use
 //// Unix timestamps instead of calendar times.
 
+import gleam/bool
 import gleam/int
 import gleam/order.{type Order}
+import gleam/result
+import gleam/string
 import gleam/time/duration
 
 /// The Gregorian calendar date. Ambiguous without a time zone.
@@ -434,4 +437,97 @@ fn date_to_gregorian_days(date: Date) -> Int {
     + day_of_year
 
   era * days_per_era + day_of_era + march_1_year_0
+}
+
+/// Parse a [RFC 3339 formatted full-date string][spec]. That is, `yyyy-mm-dd`.
+///
+/// [spec]: https://datatracker.ietf.org/doc/html/rfc3339#section-5.6
+///
+/// ```gleam
+/// assert calendar.parse_rfc3339_full_date("2004-11-25")
+///   == Ok(calendar.Date(year: 2004, month: calendar.November, day: 25))
+/// ```
+///
+/// Invalid dates will return an error.
+///
+/// ```gleam
+/// assert calendar.parse_rfc3339_full_date("2004-13-00") == Error(Nil)
+/// ```
+///
+/// RFC 3339 specifies that the year must be 4 digits, so other years will
+/// return an error. Future versions may relax this constraint and permit
+/// earlier or later dates.
+///
+/// ```gleam
+/// assert calendar.parse_rfc3339_full_date("999-01-01") == Error(Nil)
+/// ```
+///
+pub fn parse_rfc3339_full_date(input: String) -> Result(Date, Nil) {
+  use <- bool.guard(
+    when: string.code_unit_size(input) != 10,
+    return: Error(Nil),
+  )
+  case <<input:utf8>> {
+    <<y1, y2, y3, y4, "-", m1, m2, "-", d1, d2>>
+      if { y1 >= 48 && y1 <= 57 }
+      && { y2 >= 48 && y2 <= 57 }
+      && { y3 >= 48 && y3 <= 57 }
+      && { y4 >= 48 && y4 <= 57 }
+      && { m1 >= 48 && m1 <= 57 }
+      && { m2 >= 48 && m2 <= 57 }
+      && { d1 >= 48 && d1 <= 57 }
+      && { d2 >= 48 && d2 <= 57 }
+    -> {
+      let year =
+        { y1 - 48 } * 1000 + { y2 - 48 } * 100 + { y3 - 48 } * 10 + y4 - 48
+      let month = { m1 - 48 } * 10 + m2 - 48
+      let day = { d1 - 48 } * 10 + d2 - 48
+      use month <- result.try(month_from_int(month))
+      let date = Date(year:, month:, day:)
+      case is_valid_date(date) {
+        True -> Ok(date)
+        False -> Error(Nil)
+      }
+    }
+    _ -> Error(Nil)
+  }
+}
+
+/// Render a [RFC 3339 formatted fill-date string][spec]. That is, `yyyy-mm-dd`.
+///
+/// ```gleam
+/// let date = calendar.Date(year: 2004, month: calendar.November, day: 25)
+/// assert calendar.to_rfc3339_full_date(date) == "2004-11-25"
+/// ```
+///
+/// RFC 3339 specifies that the year must be 4 digits, so dates with negative
+/// years or with years greater than 9999 will produce strings that cannot be
+/// parsed by `parse_rfc3339_full_date`.
+///
+pub fn to_rfc3339_full_date(date: Date) -> String {
+  case date.year {
+    -0 -> "0000"
+    year if year < 0 -> "-" <> n4(0 - year)
+    year -> n4(year)
+  }
+  <> "-"
+  <> n2(month_to_int(date.month))
+  <> "-"
+  <> n2(date.day)
+}
+
+fn n2(number: Int) -> String {
+  case number < 10 {
+    True -> "0" <> int.to_string(number)
+    False -> int.to_string(number)
+  }
+}
+
+fn n4(number: Int) -> String {
+  case Nil {
+    _ if number < 10 -> "000" <> int.to_string(number)
+    _ if number < 100 -> "00" <> int.to_string(number)
+    _ if number < 1000 -> "0" <> int.to_string(number)
+    _ -> int.to_string(number)
+  }
 }
