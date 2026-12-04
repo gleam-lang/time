@@ -87,9 +87,11 @@
 //// If you are making an API such as a HTTP JSON API you are encouraged to use
 //// Unix timestamps instead of calendar times.
 
+import gleam/bool
 import gleam/int
 import gleam/order.{type Order}
 import gleam/result
+import gleam/string
 import gleam/time/duration
 
 /// The Gregorian calendar date. Ambiguous without a time zone.
@@ -461,7 +463,10 @@ fn date_to_gregorian_days(date: Date) -> Int {
 /// ```
 ///
 pub fn parse_rfc3339_full_date(input: String) -> Result(Date, Nil) {
-  // TODO: check size of input first
+  use <- bool.guard(
+    when: string.code_unit_size(input) != 10,
+    return: Error(Nil),
+  )
   case <<input:utf8>> {
     <<y1, y2, y3, y4, "-", m1, m2, "-", d1, d2>>
       if { y1 >= 48 && y1 <= 57 }
