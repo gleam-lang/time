@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.12.0 - 2026-12-06
 
 - The `calendar` module gains the `to_rfc3339_full_date` and
   `parse_rfc3339_full_date` functions.
