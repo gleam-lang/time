@@ -22,6 +22,10 @@ pub fn month_to_string_test() {
   assert calendar.month_to_string(calendar.April) == "April"
 }
 
+pub fn day_of_week_to_string_test() {
+  assert calendar.day_of_week_to_string(calendar.Tuesday) == "Tuesday"
+}
+
 pub fn is_valid_day_january_test() {
   assert calendar.is_valid_date(calendar.Date(2023, calendar.January, 31))
   assert !calendar.is_valid_date(calendar.Date(2023, calendar.January, 32))

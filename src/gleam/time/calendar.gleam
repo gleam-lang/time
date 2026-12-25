@@ -379,6 +379,26 @@ pub fn day_of_week(date: Date) -> DayOfWeek {
   }
 }
 
+/// Returns the English name for a day of the week.
+///
+/// # Examples
+///
+/// ```gleam
+/// day_of_week_to_string(Monday)
+/// // -> "Monday"
+/// ```
+pub fn day_of_week_to_string(day: DayOfWeek) -> String {
+  case day {
+    Monday -> "Monday"
+    Tuesday -> "Tuesday"
+    Wednesday -> "Wednesday"
+    Thursday -> "Thursday"
+    Friday -> "Friday"
+    Saturday -> "Saturday"
+    Sunday -> "Sunday"
+  }
+}
+
 fn mod_7(n) {
   case n % 7 {
     r if r < 0 -> mod_7(r + 7)

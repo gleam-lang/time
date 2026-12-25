@@ -1,9 +1,8 @@
 # Changelog
 
-## v1.12.0 - 2026-12-06
+## v1.13.0 - 2026-12-25
 
-- The `calendar` module gains the `to_rfc3339_full_date` and
-  `parse_rfc3339_full_date` functions.
+- The calendar module gains the `day_of_week_to_string` function.
 
 ## v1.11.0 - 2026-09-19
 
